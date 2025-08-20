@@ -1,0 +1,1351 @@
+
+<html lang="es"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A&amp;B Generador de Actas de Junta de Accionistas</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Times+New+Roman&display=swap');
+        
+        .playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .times-new-roman {
+            font-family: 'Times New Roman', Times, serif;
+        }
+        
+        .section-card {
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            padding: 20px;
+            background-color: white;
+        }
+        
+        .preview-document {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            text-align: justify;
+        }
+        
+        .action-button {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .action-button:hover {
+            transform: scale(1.1);
+        }
+        
+        .toolbar button {
+            background: #f1f1f1;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            margin-right: 5px;
+            cursor: pointer;
+        }
+        
+        .toolbar button:hover {
+            background: #e1e1e1;
+        }
+        
+        .language-toggle {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+            margin: 0 10px;
+        }
+        
+        .language-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .language-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .language-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .language-slider {
+            background-color: #1E3A8A;
+        }
+        
+        input:checked + .language-slider:before {
+            transform: translateX(30px);
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #1E3A8A;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+        
+        .select-wrapper {
+            position: relative;
+        }
+        
+        .select-wrapper::after {
+            content: '\25BC';
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            pointer-events: none;
+            font-size: 12px;
+            color: #555;
+        }
+        
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            padding: 8px 30px 8px 12px;
+            font-size: 14px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+            width: 100%;
+            cursor: pointer;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #1E3A8A;
+            box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.2);
+        }
+        
+        #viewCodeBtn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #1E3A8A;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+        
+        #codeModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1001;
+            overflow: auto;
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close-modal {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close-modal:hover {
+            color: black;
+        }
+        
+        pre {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .logo-preview-doc {
+            max-height: 80px;
+            max-width: 200px;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+        
+        .header-square {
+            border-radius: 0 !important;
+        }
+        
+        .section-title {
+            color: #1E3A8A;
+            font-weight: bold;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        
+        .section-title-black {
+            color: #000000;
+            font-weight: bold;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        
+        .logo-controls {
+            display: none;
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 5px;
+            z-index: 100;
+        }
+        
+        .logo-controls button {
+            margin: 0 5px;
+            background-color: #f1f1f1;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        
+        .logo-controls button:hover {
+            background-color: #e1e1e1;
+        }
+        
+        .logo-container {
+            position: relative;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 times-new-roman">
+    <header class="bg-blue-900 text-white py-12 header-square">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-4xl font-bold playfair mb-4">A&amp;B Generador de Actas de Junta de Accionistas</h1>
+            <p class="text-xl">Cree actas profesionales para sus reuniones de accionistas</p>
+            
+            <div class="flex justify-center items-center mt-6">
+                <span id="langEs" class="font-bold">Español</span>
+                <label class="language-toggle mx-4">
+                    <input type="checkbox" id="languageToggle">
+                    <span class="language-slider"></span>
+                </label>
+                <span id="langEn" class="text-gray-300">English</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <form id="actaForm" class="mb-8">
+            <!-- Sección 1: Información del documento -->
+            <h2 class="section-title-black mb-4" data-lang-es="Información del documento" data-lang-en="Document Information">Información del documento</h2>
+            <div class="section-card">
+                <div class="flex items-center mb-4">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="logoToggle" class="sr-only">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="ml-3" data-lang-es="Logo" data-lang-en="Logo">Logo</span>
+                </div>
+                <div id="logoSection" class="hidden mb-4">
+                    <label class="block mb-2" data-lang-es="Seleccionar logo:" data-lang-en="Select logo:">Seleccionar logo:</label>
+                    <input type="file" id="logoInput" accept="image/*" class="w-full">
+                    <div id="logoPreview" class="mt-2 hidden">
+                        <img id="logoImage" class="h-20 object-contain" alt="Logo preview">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección 2: Información de la sociedad -->
+            <div class="section-card mt-6">
+                <h2 class="section-title mb-4" data-lang-es="Información de la sociedad" data-lang-en="Company Information">Información de la sociedad</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block mb-2" data-lang-es="Nombre de la sociedad:" data-lang-en="Company name:">Nombre de la sociedad:</label>
+                        <input type="text" id="nombreSociedad" class="w-full p-2 border rounded" placeholder="Ej: Inversiones ABC, S.A.">
+                    </div>
+                    <div>
+                        <label class="block mb-2" data-lang-es="Lugar de la reunión:" data-lang-en="Meeting location:">Lugar de la reunión:</label>
+                        <input type="text" id="lugarReunion" class="w-full p-2 border rounded" placeholder="Ej: Ciudad de Panamá">
+                    </div>
+                    <div>
+                        <label class="block mb-2" data-lang-es="Fecha:" data-lang-en="Date:">Fecha:</label>
+                        <input type="date" id="fechaReunion" class="w-full p-2 border rounded">
+                    </div>
+                    <div>
+                        <label class="block mb-2" data-lang-es="Hora de inicio:" data-lang-en="Start time:">Hora de inicio:</label>
+                        <input type="time" id="horaInicio" class="w-full p-2 border rounded">
+                    </div>
+                    <div>
+                        <label class="block mb-2" data-lang-es="Hora de cierre:" data-lang-en="End time:">Hora de cierre:</label>
+                        <input type="time" id="horaCierre" class="w-full p-2 border rounded">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección 3: Tipo de acta -->
+            <div class="section-card mt-6">
+                <h2 class="section-title mb-4" data-lang-es="Tipo de acta" data-lang-en="Meeting Minutes Type">Tipo de acta</h2>
+                <div class="select-wrapper mb-4">
+                    <label class="block mb-2" data-lang-es="Seleccione el tipo de acta:" data-lang-en="Select minutes type:">Seleccione el tipo de acta:</label>
+                    <select id="tipoActaSelect" class="w-full">
+                        <option value="disolucion" data-lang-es="Disolución de la sociedad" data-lang-en="Company dissolution">Disolución de la sociedad</option>
+                        <option value="nombramiento" data-lang-es="Nombramiento de directores" data-lang-en="Appointment of directors">Nombramiento de directores</option>
+                        <option value="modificacion" data-lang-es="Modificación de estatutos" data-lang-en="Amendment of bylaws">Modificación de estatutos</option>
+                        <option value="aprobacion" data-lang-es="Aprobación de estados financieros" data-lang-en="Approval of financial statements">Aprobación de estados financieros</option>
+                        <option value="cambio_domicilio" data-lang-es="Cambio de domicilio social" data-lang-en="Change of registered office">Cambio de domicilio social</option>
+                        <option value="aumento_capital" data-lang-es="Aumento de capital social" data-lang-en="Capital increase">Aumento de capital social</option>
+                        <option value="reduccion_capital" data-lang-es="Reducción de capital social" data-lang-en="Capital reduction">Reducción de capital social</option>
+                        <option value="fusion" data-lang-es="Fusión de sociedades" data-lang-en="Company merger">Fusión de sociedades</option>
+                        <option value="escision" data-lang-es="Escisión de la sociedad" data-lang-en="Company split">Escisión de la sociedad</option>
+                        <option value="transformacion" data-lang-es="Transformación de la sociedad" data-lang-en="Company transformation">Transformación de la sociedad</option>
+                        <option value="otro" data-lang-es="Otro" data-lang-en="Other">Otro</option>
+                    </select>
+                </div>
+                <div id="otroTipoContainer" class="hidden">
+                    <label class="block mb-2" data-lang-es="Especifique el tipo de acta:" data-lang-en="Specify minutes type:">Especifique el tipo de acta:</label>
+                    <input type="text" id="otroTipo" class="w-full p-2 border rounded" placeholder="Ej: Cambio de domicilio social">
+                </div>
+            </div>
+
+            <!-- Sección 4: Socios presentes -->
+            <div class="section-card mt-6">
+                <h2 class="section-title mb-4" data-lang-es="Socios presentes" data-lang-en="Present Shareholders">Socios presentes</h2>
+                <div id="sociosContainer">
+                    <div class="socio-item grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label class="block mb-2" data-lang-es="Nombre del socio:" data-lang-en="Shareholder name:">Nombre del socio:</label>
+                            <input type="text" class="socio-nombre w-full p-2 border rounded" placeholder="Ej: Juan Pérez">
+                        </div>
+                        <div>
+                            <label class="block mb-2" data-lang-es="Identificación:" data-lang-en="ID:">Identificación:</label>
+                            <input type="text" class="socio-id w-full p-2 border rounded" placeholder="Ej: 8-123-456">
+                        </div>
+                        <div>
+                            <label class="block mb-2" data-lang-es="Acciones (%):" data-lang-en="Shares (%):">Acciones (%):</label>
+                            <input type="number" class="socio-acciones w-full p-2 border rounded" min="0" max="100" placeholder="Ej: 50">
+                        </div>
+                    </div>
+                </div>
+                <button type="button" id="addSocio" class="mt-2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded">
+                    <i class="fas fa-plus mr-2"></i><span data-lang-es="Añadir socio" data-lang-en="Add shareholder">Añadir socio</span>
+                </button>
+            </div>
+
+            <!-- Sección 5: Oficiales de la reunión -->
+            <div class="section-card mt-6">
+                <h2 class="section-title mb-4" data-lang-es="Oficiales de la reunión" data-lang-en="Meeting Officers">Oficiales de la reunión</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block mb-2" data-lang-es="Presidente de la reunión:" data-lang-en="Meeting Chairman:">Presidente de la reunión:</label>
+                        <input type="text" id="presidenteReunion" class="w-full p-2 border rounded" placeholder="Ej: María González">
+                    </div>
+                    <div>
+                        <label class="block mb-2" data-lang-es="Secretario de la reunión:" data-lang-en="Meeting Secretary:">Secretario de la reunión:</label>
+                        <input type="text" id="secretarioReunion" class="w-full p-2 border rounded" placeholder="Ej: Pedro Rodríguez">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección 6: Otras disposiciones -->
+            <div class="section-card mt-6">
+                <h2 class="section-title mb-4" data-lang-es="Otras disposiciones" data-lang-en="Other Provisions">Otras disposiciones</h2>
+                <div>
+                    <label class="block mb-2" data-lang-es="Detalles adicionales:" data-lang-en="Additional details:">Detalles adicionales:</label>
+                    <textarea id="otrasDisposiciones" class="w-full p-2 border rounded" rows="4" placeholder="Ingrese cualquier detalle adicional que desee incluir en el acta..."></textarea>
+                </div>
+            </div>
+
+            <!-- Datos del liquidador (para disolución) -->
+            <div id="liquidadorToggleSection" class="">
+                <div class="section-card mt-6">
+                    <h2 class="section-title mb-4" data-lang-es="Datos del liquidador" data-lang-en="Liquidator Information">Datos del liquidador</h2>
+                    <div class="flex items-center mb-4">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="liquidadorToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="ml-3" data-lang-es="Incluir datos del liquidador" data-lang-en="Include liquidator information">Incluir datos del liquidador</span>
+                    </div>
+                    <div id="liquidadorSection" class="hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block mb-2" data-lang-es="Nombre del liquidador:" data-lang-en="Liquidator name:">Nombre del liquidador:</label>
+                                <input type="text" id="nombreLiquidador" class="w-full p-2 border rounded" placeholder="Ej: Carlos Gómez">
+                            </div>
+                            <div>
+                                <label class="block mb-2" data-lang-es="Identificación:" data-lang-en="ID:">Identificación:</label>
+                                <input type="text" id="idLiquidador" class="w-full p-2 border rounded" placeholder="Ej: 8-989-1215">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block mb-2" data-lang-es="Dirección completa:" data-lang-en="Full address:">Dirección completa:</label>
+                                <input type="text" id="direccionLiquidador" class="w-full p-2 border rounded" placeholder="Ej: Bethania, Edison Park, PH ABC, Apto 130, Panamá">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Datos del abogado (para disolución) -->
+            <div id="abogadoToggleSection" class="">
+                <div class="section-card mt-6">
+                    <h2 class="section-title mb-4" data-lang-es="Datos del abogado autorizado" data-lang-en="Authorized Attorney Information">Datos del abogado autorizado</h2>
+                    <div class="flex items-center mb-4">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="abogadoToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="ml-3" data-lang-es="Incluir datos del abogado" data-lang-en="Include attorney information">Incluir datos del abogado</span>
+                    </div>
+                    <div id="abogadoSection" class="hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block mb-2" data-lang-es="Nombre del abogado:" data-lang-en="Attorney name:">Nombre del abogado:</label>
+                                <input type="text" id="nombreAbogado" class="w-full p-2 border rounded" placeholder="Ej: Estefania Baquero">
+                            </div>
+                            <div>
+                                <label class="block mb-2" data-lang-es="Identificación:" data-lang-en="ID:">Identificación:</label>
+                                <input type="text" id="idAbogado" class="w-full p-2 border rounded" placeholder="Ej: E-8-251525">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block mb-2" data-lang-es="Dirección completa:" data-lang-en="Full address:">Dirección completa:</label>
+                                <input type="text" id="direccionAbogado" class="w-full p-2 border rounded" placeholder="Ej: Bella Vista, Obarrio, PH FGH, Piso 3, Panamá">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón de generar documento -->
+            <button type="button" id="generarBtn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 px-4 rounded mt-6">
+                <span data-lang-es="Generar documento" data-lang-en="Generate document">Generar documento</span>
+            </button>
+        </form>
+
+        <h2 class="section-title-black mt-8 mb-4" data-lang-es="Vista previa del documento" data-lang-en="Document Preview">Vista previa del documento</h2>
+        
+        <div id="editorToolbar" class="toolbar mb-4 p-3 bg-gray-100 rounded">
+            <button id="boldBtn" title="Negrita"><i class="fas fa-bold"></i></button>
+            <button id="italicBtn" title="Cursiva"><i class="fas fa-italic"></i></button>
+            <button id="underlineBtn" title="Subrayado"><i class="fas fa-underline"></i></button>
+            <select id="fontSizeSelect" class="p-1 border rounded">
+                <option value="10pt">10pt</option>
+                <option value="12pt" selected="">12pt</option>
+                <option value="14pt">14pt</option>
+                <option value="16pt">16pt</option>
+                <option value="18pt">18pt</option>
+            </select>
+            <select id="fontFamilySelect" class="p-1 border rounded ml-2">
+                <option value="'Times New Roman', Times, serif" selected="">Times New Roman</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="'Courier New', Courier, monospace">Courier New</option>
+                <option value="Georgia, serif">Georgia</option>
+            </select>
+            <button id="alignLeftBtn" title="Alinear a la izquierda"><i class="fas fa-align-left"></i></button>
+            <button id="alignCenterBtn" title="Centrar"><i class="fas fa-align-center"></i></button>
+            <button id="alignRightBtn" title="Alinear a la derecha"><i class="fas fa-align-right"></i></button>
+            <button id="alignJustifyBtn" title="Justificar"><i class="fas fa-align-justify"></i></button>
+        </div>
+        
+        <div id="previewContainer" class="bg-white p-6 border rounded mb-8">
+            <p id="previewPlaceholder" class="text-gray-500 text-center py-10 hidden" data-lang-es="Vista previa no disponible. Haga clic en generar documento para ver la vista previa del acta." data-lang-en="Preview not available. Click on generate document to see the minutes preview.">
+                Vista previa no disponible. Haga clic en generar documento para ver la vista previa del acta.
+            </p>
+            <div id="documentPreview" class="preview-document" contenteditable="true">
+                    <div class="text-center mb-6">
+                        
+                        <h1 class="text-xl font-bold">ACTA DE DISOLUCIÓN DE LA SOCIEDAD</h1>
+                        <h2 class="text-lg font-bold">[NOMBRE DE LA SOCIEDAD]</h2>
+                    </div>
+                    
+                    <p>En la ciudad de <strong>[LUGAR DE LA REUNIÓN]</strong>, a los <strong>22</strong> días del mes de <strong>junio</strong> del año <strong>2025</strong>, siendo las <strong>10:00</strong>, se celebró una reunión de la Junta de Accionistas de la sociedad <strong>[NOMBRE DE LA SOCIEDAD]</strong> en las oficinas de LA SOCIEDAD, ubicadas en <strong>[LUGAR DE LA REUNIÓN]</strong>, habiéndose cumplido con los requisitos de convocatoria establecidos en la ley.</p>
+                    
+                    <h3 class="font-bold mt-4">PRESENTES:</h3>
+                    <p>En la reunión estuvieron presentes los tenedores de la totalidad de las acciones emitidas y en circulación de LA SOCIEDAD, habiendo así, el quórum requerido.</p>
+                    <p><strong>[NOMBRE DEL SOCIO 1]</strong>, identificado con <strong>[IDENTIFICACIÓN 1]</strong>, titular del <strong>[PORCENTAJE 1]%</strong> de las acciones.</p><p><strong>[NOMBRE DEL SOCIO 2]</strong>, identificado con <strong>[IDENTIFICACIÓN 2]</strong>, titular del <strong>[PORCENTAJE 2]%</strong> de las acciones.</p>
+                    
+                    <h3 class="font-bold mt-4">PRESIDENTE DE LA REUNIÓN:</h3>
+                    <p>Presidió la reunión el señor <strong>[NOMBRE DEL PRESIDENTE]</strong>, en su calidad de Presidente de LA SOCIEDAD.</p>
+                    
+                    <h3 class="font-bold mt-4">SECRETARIO DE LA REUNIÓN:</h3>
+                    <p>Actuó como secretario de la reunión el señor <strong>[NOMBRE DEL SECRETARIO]</strong>, en su calidad de Secretario de LA SOCIEDAD.</p>
+                    
+                    <h3 class="font-bold mt-4">SE RESOLVIÓ:</h3>
+                    
+                            <p><strong>PRIMERO:</strong> Disolver, como en efecto se disuelve LA SOCIEDAD <strong>[NOMBRE DE LA SOCIEDAD]</strong> a razón de la falta o pérdida del objeto social o por la imposibilidad de realizarlo, causal reconocida en el Artículo 516 del Código de Comercio de la República de Panamá. En virtud de que el objeto social de LA SOCIEDAD era la administración de café internet, actividad que ha dejado de ser rentable en la actualidad.</p>
+                            <p><strong>SEGUNDO:</strong> Aprobar el balance de situación al momento de la disolución, el cual refleja lo siguiente:</p>
+                            <ul>
+                                <li>Activos: <strong>USD 100.000.00</strong></li>
+                                <li>Pasivos: <strong>USD 35.000.00</strong></li>
+                                <li>Capital: <strong>USD 65.000.00</strong></li>
+                            </ul>
+                        
+                    
+                    <h3 class="font-bold mt-4">CIERRE</h3>
+                    <p>No habiendo más asuntos que tratar, la reunión fue clausurada a las <strong>11:30</strong>.</p>
+                    
+                    <h3 class="font-bold mt-4">FIRMAS:</h3>
+                    <div class="mt-8 grid grid-cols-2 gap-8">
+                        <div class="text-center">
+                            <p>_______________________________</p>
+                            <p><strong>[NOMBRE DEL PRESIDENTE]</strong></p>
+                            <p>Presidente de la reunión</p>
+                        </div>
+                        <div class="text-center">
+                            <p>_______________________________</p>
+                            <p><strong>[NOMBRE DEL SECRETARIO]</strong></p>
+                            <p>Secretario de la reunión</p>
+                        </div>
+                    </div>
+                </div>
+        </div>
+
+        <div class="flex justify-center mb-8">
+            <div class="action-button bg-red-600" title="Descargar PDF" data-lang-title-es="Descargar PDF" data-lang-title-en="Download PDF">
+                <i class="fas fa-file-pdf"></i>
+            </div>
+            <div class="action-button bg-blue-800" title="Descargar Word" data-lang-title-es="Descargar Word" data-lang-title-en="Download Word">
+                <i class="fas fa-file-word"></i>
+            </div>
+            <div class="action-button bg-blue-400" title="Abrir en Google Docs" data-lang-title-es="Abrir en Google Docs" data-lang-title-en="Open in Google Docs">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="action-button bg-gray-500" title="Imprimir" data-lang-title-es="Imprimir" data-lang-title-en="Print">
+                <i class="fas fa-print"></i>
+            </div>
+            <div class="action-button bg-green-600" title="Copiar al portapapeles" data-lang-title-es="Copiar al portapapeles" data-lang-title-en="Copy to clipboard">
+                <i class="fas fa-copy"></i>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4" data-lang-es="Generador de Actas de Junta de Accionistas A&amp;B" data-lang-en="A&amp;B Shareholders Meeting Minutes Generator">Generador de Actas de Junta de Accionistas A&amp;B</h3>
+                    <p class="mb-4" data-lang-es="Cree documentos profesionales de actas de junta directiva de manera rápida y sencilla." data-lang-en="Create professional board meeting minutes quickly and easily.">Cree documentos profesionales de actas de junta directiva de manera rápida y sencilla.</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold mb-4" data-lang-es="Características" data-lang-en="Features">Características</h3>
+                    <ul>
+                        <li data-lang-es="Múltiples tipos de actas" data-lang-en="Multiple types of minutes">Múltiples tipos de actas</li>
+                        <li data-lang-es="Descarga en PDF y Word" data-lang-en="Download in PDF and Word">Descarga en PDF y Word</li>
+                        <li data-lang-es="Edición en tiempo real" data-lang-en="Real-time editing">Edición en tiempo real</li>
+                        <li data-lang-es="Interfaz fácil de usar" data-lang-en="User-friendly interface">Interfaz fácil de usar</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold mb-4" data-lang-es="Contacto" data-lang-en="Contact">Contacto</h3>
+                    <p data-lang-es="© 2024 Generador de Actas de Junta Directiva A&amp;B. Todos los derechos reservados." data-lang-en="© 2024 A&amp;B Board Meeting Minutes Generator. All rights reserved.">© 2024 Generador de Actas de Junta Directiva A&amp;B. Todos los derechos reservados.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Botón para ver código HTML -->
+    <div id="viewCodeBtn" title="Ver código HTML">
+        <i class="fas fa-code"></i>
+    </div>
+
+    <!-- Modal para mostrar código HTML -->
+    <div id="codeModal">
+        <div class="modal-content">
+            <span class="close-modal">×</span>
+            <h2 class="text-2xl font-bold mb-4">Código HTML</h2>
+            <button id="copyCodeBtn" class="bg-blue-900 hover:bg-blue-800 text-white font-bold py-2 px-4 rounded mb-4">
+                <i class="fas fa-copy mr-2"></i>Copiar código
+            </button>
+            <pre id="htmlCode"></pre>
+        </div>
+    </div>
+
+    <!-- Controles para el logo en la vista previa -->
+    <div id="logoControls" class="logo-controls" style="display: none;">
+        <button id="logoSizeSmall" title="Tamaño pequeño"><i class="fas fa-compress"></i></button>
+        <button id="logoSizeMedium" title="Tamaño mediano"><i class="fas fa-arrows-alt-h"></i></button>
+        <button id="logoSizeLarge" title="Tamaño grande"><i class="fas fa-expand"></i></button>
+        <button id="logoRemove" title="Eliminar logo"><i class="fas fa-trash"></i></button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configuración de idioma
+            const languageToggle = document.getElementById('languageToggle');
+            const langEs = document.getElementById('langEs');
+            const langEn = document.getElementById('langEn');
+            
+            // Elementos con traducción
+            const translatableElements = document.querySelectorAll('[data-lang-es]');
+            const translatablePlaceholders = document.querySelectorAll('[data-lang-es-placeholder]');
+            const translatableTitles = document.querySelectorAll('[data-lang-title-es]');
+            
+            languageToggle.addEventListener('change', function() {
+                const isEnglish = this.checked;
+                
+                if (isEnglish) {
+                    langEs.classList.add('text-gray-300');
+                    langEs.classList.remove('font-bold');
+                    langEn.classList.add('font-bold');
+                    langEn.classList.remove('text-gray-300');
+                    
+                    // Traducir elementos
+                    translatableElements.forEach(el => {
+                        el.textContent = el.getAttribute('data-lang-en');
+                    });
+                    
+                    // Traducir placeholders
+                    translatablePlaceholders.forEach(el => {
+                        el.placeholder = el.getAttribute('data-lang-en-placeholder');
+                    });
+                    
+                    // Traducir títulos
+                    translatableTitles.forEach(el => {
+                        el.title = el.getAttribute('data-lang-title-en');
+                    });
+                } else {
+                    langEs.classList.remove('text-gray-300');
+                    langEs.classList.add('font-bold');
+                    langEn.classList.remove('font-bold');
+                    langEn.classList.add('text-gray-300');
+                    
+                    // Restaurar a español
+                    translatableElements.forEach(el => {
+                        el.textContent = el.getAttribute('data-lang-es');
+                    });
+                    
+                    // Restaurar placeholders
+                    translatablePlaceholders.forEach(el => {
+                        el.placeholder = el.getAttribute('data-lang-es-placeholder');
+                    });
+                    
+                    // Restaurar títulos
+                    translatableTitles.forEach(el => {
+                        el.title = el.getAttribute('data-lang-title-es');
+                    });
+                }
+            });
+            
+            // Toggle para el logo
+            const logoToggle = document.getElementById('logoToggle');
+            const logoSection = document.getElementById('logoSection');
+            const logoInput = document.getElementById('logoInput');
+            const logoPreview = document.getElementById('logoPreview');
+            const logoImage = document.getElementById('logoImage');
+            
+            logoToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    logoSection.classList.remove('hidden');
+                } else {
+                    logoSection.classList.add('hidden');
+                    logoPreview.classList.add('hidden');
+                }
+            });
+            
+            logoInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        logoImage.src = e.target.result;
+                        logoPreview.classList.remove('hidden');
+                    }
+                    reader.readAsDataURL(e.target.files[0]);
+                }
+            });
+            
+            // Manejo de tipo de acta "Otro"
+            const tipoActaSelect = document.getElementById('tipoActaSelect');
+            const otroTipoContainer = document.getElementById('otroTipoContainer');
+            const liquidadorToggleSection = document.getElementById('liquidadorToggleSection');
+            const abogadoToggleSection = document.getElementById('abogadoToggleSection');
+            
+            tipoActaSelect.addEventListener('change', function() {
+                if (this.value === 'otro') {
+                    otroTipoContainer.classList.remove('hidden');
+                } else {
+                    otroTipoContainer.classList.add('hidden');
+                }
+                
+                // Mostrar/ocultar secciones específicas según el tipo de acta
+                if (this.value === 'disolucion') {
+                    liquidadorToggleSection.classList.remove('hidden');
+                    abogadoToggleSection.classList.remove('hidden');
+                } else {
+                    liquidadorToggleSection.classList.add('hidden');
+                    abogadoToggleSection.classList.add('hidden');
+                }
+            });
+            
+            // Inicializar visibilidad de secciones
+            if (tipoActaSelect.value === 'disolucion') {
+                liquidadorToggleSection.classList.remove('hidden');
+                abogadoToggleSection.classList.remove('hidden');
+            } else {
+                liquidadorToggleSection.classList.add('hidden');
+                abogadoToggleSection.classList.add('hidden');
+            }
+            
+            // Toggle para datos del liquidador
+            const liquidadorToggle = document.getElementById('liquidadorToggle');
+            const liquidadorSection = document.getElementById('liquidadorSection');
+            
+            liquidadorToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    liquidadorSection.classList.remove('hidden');
+                } else {
+                    liquidadorSection.classList.add('hidden');
+                }
+            });
+            
+            // Toggle para datos del abogado
+            const abogadoToggle = document.getElementById('abogadoToggle');
+            const abogadoSection = document.getElementById('abogadoSection');
+            
+            abogadoToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    abogadoSection.classList.remove('hidden');
+                } else {
+                    abogadoSection.classList.add('hidden');
+                }
+            });
+            
+            // Añadir socios
+            const addSocioBtn = document.getElementById('addSocio');
+            const sociosContainer = document.getElementById('sociosContainer');
+            
+            addSocioBtn.addEventListener('click', function() {
+                const socioItem = document.createElement('div');
+                socioItem.className = 'socio-item grid grid-cols-1 md:grid-cols-3 gap-4 mb-4';
+                socioItem.innerHTML = `
+                    <div>
+                        <label class="block mb-2" data-lang-es="Nombre del socio:" data-lang-en="Shareholder name:">
+                            ${languageToggle.checked ? 'Shareholder name:' : 'Nombre del socio:'}
+                        </label>
+                        <input type="text" class="socio-nombre w-full p-2 border rounded" placeholder="${languageToggle.checked ? 'E.g.: John Smith' : 'Ej: Juan Pérez'}">
+                    </div>
+                    <div>
+                        <label class="block mb-2" data-lang-es="Identificación:" data-lang-en="ID:">
+                            ${languageToggle.checked ? 'ID:' : 'Identificación:'}
+                        </label>
+                        <input type="text" class="socio-id w-full p-2 border rounded" placeholder="${languageToggle.checked ? 'E.g.: 8-123-456' : 'Ej: 8-123-456'}">
+                    </div>
+                    <div class="relative">
+                        <label class="block mb-2" data-lang-es="Acciones (%):" data-lang-en="Shares (%):">
+                            ${languageToggle.checked ? 'Shares (%):' : 'Acciones (%):'}
+                        </label>
+                        <input type="number" class="socio-acciones w-full p-2 border rounded" min="0" max="100" placeholder="${languageToggle.checked ? 'E.g.: 50' : 'Ej: 50'}">
+                        <button type="button" class="remove-socio absolute right-0 top-0 text-red-500 hover:text-red-700">
+                            <i class="fas fa-times-circle"></i>
+                        </button>
+                    </div>
+                `;
+                sociosContainer.appendChild(socioItem);
+                
+                // Agregar evento para eliminar socio
+                const removeBtn = socioItem.querySelector('.remove-socio');
+                removeBtn.addEventListener('click', function() {
+                    sociosContainer.removeChild(socioItem);
+                });
+            });
+            
+            // Mostrar la barra de herramientas de edición
+            const editorToolbar = document.getElementById('editorToolbar');
+            
+            // Generar documento
+            const generarBtn = document.getElementById('generarBtn');
+            const previewPlaceholder = document.getElementById('previewPlaceholder');
+            const documentPreview = document.getElementById('documentPreview');
+            
+            generarBtn.addEventListener('click', function() {
+                generarDocumento();
+            });
+            
+            // Controles del logo en la vista previa
+            const logoControls = document.getElementById('logoControls');
+            const logoSizeSmall = document.getElementById('logoSizeSmall');
+            const logoSizeMedium = document.getElementById('logoSizeMedium');
+            const logoSizeLarge = document.getElementById('logoSizeLarge');
+            const logoRemove = document.getElementById('logoRemove');
+            
+            // Función para mostrar los controles del logo
+            function showLogoControls(logoElement) {
+                const rect = logoElement.getBoundingClientRect();
+                logoControls.style.top = (rect.bottom + window.scrollY + 5) + 'px';
+                logoControls.style.left = rect.left + 'px';
+                logoControls.style.display = 'block';
+                
+                // Guardar referencia al logo actual
+                logoControls.dataset.targetLogo = logoElement.id;
+            }
+            
+            // Ocultar controles del logo al hacer clic en otra parte
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.logo-preview-doc') && !e.target.closest('.logo-controls')) {
+                    logoControls.style.display = 'none';
+                }
+            });
+            
+            // Eventos para los botones de control del logo
+            logoSizeSmall.addEventListener('click', function() {
+                const targetLogo = document.getElementById(logoControls.dataset.targetLogo);
+                if (targetLogo) {
+                    targetLogo.style.maxHeight = '50px';
+                }
+            });
+            
+            logoSizeMedium.addEventListener('click', function() {
+                const targetLogo = document.getElementById(logoControls.dataset.targetLogo);
+                if (targetLogo) {
+                    targetLogo.style.maxHeight = '80px';
+                }
+            });
+            
+            logoSizeLarge.addEventListener('click', function() {
+                const targetLogo = document.getElementById(logoControls.dataset.targetLogo);
+                if (targetLogo) {
+                    targetLogo.style.maxHeight = '120px';
+                }
+            });
+            
+            logoRemove.addEventListener('click', function() {
+                const targetLogo = document.getElementById(logoControls.dataset.targetLogo);
+                if (targetLogo) {
+                    targetLogo.parentElement.remove();
+                    logoControls.style.display = 'none';
+                }
+            });
+            
+            function generarDocumento() {
+                // Recopilar datos del formulario o usar valores predeterminados
+                const nombreSociedad = document.getElementById('nombreSociedad').value || "[NOMBRE DE LA SOCIEDAD]";
+                const lugarReunion = document.getElementById('lugarReunion').value || "[LUGAR DE LA REUNIÓN]";
+                const fechaReunion = document.getElementById('fechaReunion').value ? new Date(document.getElementById('fechaReunion').value) : new Date();
+                const horaInicio = document.getElementById('horaInicio').value || "10:00";
+                const horaCierre = document.getElementById('horaCierre').value || "11:30";
+                const presidenteReunion = document.getElementById('presidenteReunion').value || "[NOMBRE DEL PRESIDENTE]";
+                const secretarioReunion = document.getElementById('secretarioReunion').value || "[NOMBRE DEL SECRETARIO]";
+                const otrasDisposiciones = document.getElementById('otrasDisposiciones').value || "";
+                
+                // Formatear fecha
+                const dia = fechaReunion.getDate();
+                const mes = fechaReunion.toLocaleString('es', { month: 'long' });
+                const anio = fechaReunion.getFullYear();
+                
+                // Obtener tipo de acta
+                let tipoActa = tipoActaSelect.value;
+                if (tipoActa === 'otro') {
+                    tipoActa = document.getElementById('otroTipo').value || "[TIPO DE ACTA]";
+                }
+                
+                // Recopilar socios o usar predeterminados
+                const socios = [];
+                const socioItems = document.querySelectorAll('.socio-item');
+                
+                if (socioItems.length > 0) {
+                    socioItems.forEach(item => {
+                        const nombre = item.querySelector('.socio-nombre').value || "";
+                        const id = item.querySelector('.socio-id').value || "";
+                        const acciones = item.querySelector('.socio-acciones').value || "";
+                        
+                        if (nombre || id || acciones) {
+                            socios.push({ 
+                                nombre: nombre || "[NOMBRE DEL SOCIO]", 
+                                id: id || "[IDENTIFICACIÓN]", 
+                                acciones: acciones || "[PORCENTAJE]" 
+                            });
+                        }
+                    });
+                }
+                
+                // Si no hay socios, agregar uno predeterminado
+                if (socios.length === 0) {
+                    socios.push({ 
+                        nombre: "[NOMBRE DEL SOCIO 1]", 
+                        id: "[IDENTIFICACIÓN 1]", 
+                        acciones: "[PORCENTAJE 1]" 
+                    });
+                    socios.push({ 
+                        nombre: "[NOMBRE DEL SOCIO 2]", 
+                        id: "[IDENTIFICACIÓN 2]", 
+                        acciones: "[PORCENTAJE 2]" 
+                    });
+                }
+                
+                // Datos del liquidador (para disolución)
+                let nombreLiquidador = "";
+                let idLiquidador = "";
+                let direccionLiquidador = "";
+                
+                if (tipoActa === 'disolucion' && liquidadorToggle.checked) {
+                    nombreLiquidador = document.getElementById('nombreLiquidador').value || "[NOMBRE DEL LIQUIDADOR]";
+                    idLiquidador = document.getElementById('idLiquidador').value || "[IDENTIFICACIÓN DEL LIQUIDADOR]";
+                    direccionLiquidador = document.getElementById('direccionLiquidador').value || "[DIRECCIÓN DEL LIQUIDADOR]";
+                }
+                
+                // Datos del abogado (para disolución)
+                let nombreAbogado = "";
+                let idAbogado = "";
+                let direccionAbogado = "";
+                
+                if (tipoActa === 'disolucion' && abogadoToggle.checked) {
+                    nombreAbogado = document.getElementById('nombreAbogado').value || "[NOMBRE DEL ABOGADO]";
+                    idAbogado = document.getElementById('idAbogado').value || "[IDENTIFICACIÓN DEL ABOGADO]";
+                    direccionAbogado = document.getElementById('direccionAbogado').value || "[DIRECCIÓN DEL ABOGADO]";
+                }
+                
+                // Generar contenido del acta según el tipo
+                let contenidoResolucion = '';
+                let tituloActa = '';
+                
+                switch(tipoActa) {
+                    case 'disolucion':
+                        tituloActa = 'DISOLUCIÓN DE LA SOCIEDAD';
+                        contenidoResolucion = `
+                            <p><strong>PRIMERO:</strong> Disolver, como en efecto se disuelve LA SOCIEDAD <strong>${nombreSociedad.toUpperCase()}</strong> a razón de la falta o pérdida del objeto social o por la imposibilidad de realizarlo, causal reconocida en el Artículo 516 del Código de Comercio de la República de Panamá. En virtud de que el objeto social de LA SOCIEDAD era la administración de café internet, actividad que ha dejado de ser rentable en la actualidad.</p>
+                            <p><strong>SEGUNDO:</strong> Aprobar el balance de situación al momento de la disolución, el cual refleja lo siguiente:</p>
+                            <ul>
+                                <li>Activos: <strong>USD 100.000.00</strong></li>
+                                <li>Pasivos: <strong>USD 35.000.00</strong></li>
+                                <li>Capital: <strong>USD 65.000.00</strong></li>
+                            </ul>
+                        `;
+                        
+                        if (liquidadorToggle.checked) {
+                            contenidoResolucion += `
+                                <p><strong>TERCERO:</strong> Nombrar como liquidador a <strong>${nombreLiquidador.toUpperCase()}</strong>, identificado con cédula de identidad personal N°<strong>${idLiquidador}</strong>, domiciliado en <strong>${direccionLiquidador}</strong>, quien será responsable de:</p>
+                                <ul>
+                                    <li>Cancelar los pasivos de la sociedad</li>
+                                    <li>Distribuir los activos remanentes entre los accionistas, conforme a su participación.</li>
+                                    <li>Realizar las gestiones legales necesarias para la liquidación de LA SOCIEDAD.</li>
+                                </ul>
+                                <p>Además de cualquier otra obligación reconocida en el Artículo 546 del Código de Comercio y cualquier otra ley sobre sociedades que resulte necesaria para el correcto ejercicio de su labor.</p>
+                            `;
+                        }
+                        
+                        if (abogadoToggle.checked) {
+                            contenidoResolucion += `
+                                <p><strong>${liquidadorToggle.checked ? "CUARTO" : "TERCERO"}:</strong> Autorizar a la licenciada <strong>${nombreAbogado.toUpperCase()}</strong>, identificada con cédula de identidad personal N°<strong>${idAbogado}</strong>, con domicilio en <strong>${direccionAbogado}</strong>, para que realice todos los trámites necesarios ante el Registro Público y demás entidades públicas o privadas, a fin de formalizar todos los trámites necesarios para la disolución de LA SOCIEDAD.</p>
+                            `;
+                        }
+                        break;
+                        
+                    case 'nombramiento':
+                        tituloActa = 'NOMBRAMIENTO DE DIRECTORES';
+                        contenidoResolucion = `
+                            <p><strong>PRIMERO:</strong> Nombrar a los siguientes miembros de la Junta Directiva de LA SOCIEDAD <strong>${nombreSociedad.toUpperCase()}</strong> por un período de dos (2) años:</p>
+                            <ul>
+                                <li>Presidente: <strong>${presidenteReunion.toUpperCase()}</strong></li>
+                                <li>Secretario: <strong>${secretarioReunion.toUpperCase()}</strong></li>
+                                <li>Tesorero: <strong>[NOMBRE DEL TESORERO]</strong></li>
+                            </ul>
+                            <p><strong>SEGUNDO:</strong> Los directores nombrados tendrán todas las facultades y obligaciones establecidas en el Pacto Social y los Estatutos de LA SOCIEDAD.</p>
+                            <p><strong>TERCERO:</strong> Autorizar al Secretario para que realice las gestiones necesarias para inscribir estos nombramientos en el Registro Público.</p>
+                        `;
+                        break;
+                        
+                    case 'modificacion':
+                        tituloActa = 'MODIFICACIÓN DE ESTATUTOS';
+                        contenidoResolucion = `
+                            <p><strong>PRIMERO:</strong> Modificar la cláusula TERCERA del Pacto Social de LA SOCIEDAD <strong>${nombreSociedad.toUpperCase()}</strong>, la cual quedará así:</p>
+                            <p>"<strong>TERCERA:</strong> El objeto de la sociedad será dedicarse a la compra, venta, administración y arrendamiento de bienes inmuebles; así como también podrá dedicarse a cualquier actividad comercial o civil lícita, aunque no esté expresada en este pacto social o en sus reformas."</p>
+                            <p><strong>SEGUNDO:</strong> Autorizar al Secretario para que realice las gestiones necesarias para inscribir esta modificación en el Registro Público.</p>
+                        `;
+                        break;
+                        
+                    case 'aprobacion':
+                        tituloActa = 'APROBACIÓN DE ESTADOS FINANCIEROS';
+                        contenidoResolucion = `
+                            <p><strong>PRIMERO:</strong> Aprobar los Estados Financieros de LA SOCIEDAD <strong>${nombreSociedad.toUpperCase()}</strong> correspondientes al ejercicio fiscal que finalizó el 31 de diciembre de ${anio-1}, los cuales reflejan:</p>
+                            <ul>
+                                <li>Activos totales: <strong>USD 500,000.00</strong></li>
+                                <li>Pasivos totales: <strong>USD 150,000.00</strong></li>
+                                <li>Patrimonio neto: <strong>USD 350,000.00</strong></li>
+                                <li>Utilidad neta: <strong>USD 75,000.00</strong></li>
+                            </ul>
+                            <p><strong>SEGUNDO:</strong> Aprobar la distribución de dividendos por un monto total de <strong>USD 50,000.00</strong>, a razón de <strong>USD 500.00</strong> por acción.</p>
+                        `;
+                        break;
+                        
+                    case 'cambio_domicilio':
+                        tituloActa = 'CAMBIO DE DOMICILIO SOCIAL';
+                        contenidoResolucion = `
+                            <p><strong>PRIMERO:</strong> Aprobar el cambio de domicilio social de LA SOCIEDAD <strong>${nombreSociedad.toUpperCase()}</strong>, el cual estará ubicado a partir de la fecha en <strong>Calle 50, Edificio Global Plaza, Piso 20, Oficina 2001, Ciudad de Panamá, República de Panamá</strong>.</p>
+                            <p><strong>SEGUNDO:</strong> Modificar la cláusula SEGUNDA del Pacto Social para reflejar el nuevo domicilio social.</p>
+                            <p><strong>TERCERO:</strong> Autorizar al Secretario para que realice las gestiones necesarias para inscribir este cambio en el Registro Público y notificar a las autoridades correspondientes.</p>
+                        `;
+                        break;
+                        
+                    case 'aumento_capital':
+                        tituloActa = 'AUMENTO DE CAPITAL SOCIAL';
+                        contenidoResolucion = `
+                            <p><strong>PRIMERO:</strong> Aprobar el aumento del capital social de LA SOCIEDAD <strong>${nombreSociedad.toUpperCase()}</strong> de <strong>USD 10,000.00</strong> a <strong>USD 50,000.00</strong>, mediante la emisión de <strong>400</strong> nuevas acciones con un valor nominal de <strong>USD 100.00</strong> cada una.</p>
+                            <p><strong>SEGUNDO:</strong> Las nuevas acciones serán suscritas y pagadas de la siguiente manera:</p>
+                            <ul>
+                                <li><strong>${socios[0].nombre.toUpperCase()}</strong>: <strong>200</strong> acciones por un valor de <strong>USD 20,000.00</strong></li>
+                                <li><strong>${socios.length > 1 ? socios[1].nombre.toUpperCase() : '[NOMBRE DEL OTRO ACCIONISTA]'}</strong>: <strong>200</strong> acciones por un valor de <strong>USD 20,000.00</strong></li>
+                            </ul>
+                            <p><strong>TERCERO:</strong> Modificar la cláusula CUARTA del Pacto Social para reflejar el nuevo capital social.</p>
+                        `;
+                        break;
+                        
+                    case 'reduccion_capital':
+                        tituloActa = 'REDUCCIÓN DE CAPITAL SOCIAL';
+                        contenidoResolucion = `
+                            <p><strong>PRIMERO:</strong> Aprobar la reducción del capital social de LA SOCIEDAD <strong>${nombreSociedad.toUpperCase()}</strong> de <strong>USD 100,000.00</strong> a <strong>USD 50,000.00</strong>, mediante la cancelación de <strong>500</strong> acciones con un valor nominal de <strong>USD 100.00</strong> cada una.</p>
+                            <p><strong>SEGUNDO:</strong> La reducción de capital se realizará de manera proporcional entre los accionistas, de la siguiente manera:</p>
+                            <ul>
+                                <li><strong>${socios[0].nombre.toUpperCase()}</strong>: Cancelación de <strong>250</strong> acciones por un valor de <strong>USD 25,000.00</strong></li>
+                                <li><strong>${socios.length > 1 ? socios[1].nombre.toUpperCase() : '[NOMBRE DEL OTRO ACCIONISTA]'}</strong>: Cancelación de <strong>250</strong> acciones por un valor de <strong>USD 25,000.00</strong></li>
+                            </ul>
+                            <p><strong>TERCERO:</strong> Modificar la cláusula CUARTA del Pacto Social para reflejar el nuevo capital social.</p>
+                        `;
+                        break;
+                        
+                    case 'fusion':
+                        tituloActa = 'FUSIÓN DE SOCIEDADES';
+                        contenidoResolucion = `
+                            <p><strong>PRIMERO:</strong> Aprobar la fusión de LA SOCIEDAD <strong>${nombreSociedad.toUpperCase()}</strong> con la sociedad <strong>CORPORACIÓN XYZ, S.A.</strong>, mediante la cual LA SOCIEDAD absorberá a <strong>CORPORACIÓN XYZ, S.A.</strong>, que se disolverá sin liquidarse.</p>
+                            <p><strong>SEGUNDO:</strong> Aprobar el convenio de fusión que contiene los términos y condiciones de la fusión, incluyendo:</p>
+                            <ul>
+                                <li>La transferencia de todos los activos y pasivos de <strong>CORPORACIÓN XYZ, S.A.</strong> a LA SOCIEDAD.</li>
+                                <li>La emisión de <strong>300</strong> nuevas acciones de LA SOCIEDAD a favor de los accionistas de <strong>CORPORACIÓN XYZ, S.A.</strong></li>
+                                <li>La fecha efectiva de la fusión: <strong>1 de julio de ${anio}</strong>.</li>
+                            </ul>
+                            <p><strong>TERCERO:</strong> Autorizar al Presidente y al Secretario para que firmen el convenio de fusión y realicen todas las gestiones necesarias para formalizar la fusión ante el Registro Público y demás autoridades competentes.</p>
+                        `;
+                        break;
+                        
+                    case 'escision':
+                        tituloActa = 'ESCISIÓN DE LA SOCIEDAD';
+                        contenidoResolucion = `
+                            <p><strong>PRIMERO:</strong> Aprobar la escisión de LA SOCIEDAD <strong>${nombreSociedad.toUpperCase()}</strong>, mediante la cual se segregará parte de su patrimonio para constituir una nueva sociedad denominada <strong>INVERSIONES DEF, S.A.</strong></p>
+                            <p><strong>SEGUNDO:</strong> Aprobar el proyecto de escisión que contiene los términos y condiciones de la escisión, incluyendo:</p>
+                            <ul>
+                                <li>La transferencia de los activos inmobiliarios de LA SOCIEDAD a <strong>INVERSIONES DEF, S.A.</strong>, por un valor de <strong>USD 200,000.00</strong>.</li>
+                                <li>La reducción del capital social de LA SOCIEDAD en <strong>USD 100,000.00</strong>.</li>
+                                <li>La asignación de acciones de <strong>INVERSIONES DEF, S.A.</strong> a los accionistas de LA SOCIEDAD en proporción a su participación.</li>
+                                <li>La fecha efectiva de la escisión: <strong>1 de agosto de ${anio}</strong>.</li>
+                            </ul>
+                            <p><strong>TERCERO:</strong> Autorizar al Presidente y al Secretario para que firmen el proyecto de escisión y realicen todas las gestiones necesarias para formalizar la escisión ante el Registro Público y demás autoridades competentes.</p>
+                        `;
+                        break;
+                        
+                    case 'transformacion':
+                        tituloActa = 'TRANSFORMACIÓN DE LA SOCIEDAD';
+                        contenidoResolucion = `
+                            <p><strong>PRIMERO:</strong> Aprobar la transformación de LA SOCIEDAD <strong>${nombreSociedad.toUpperCase()}</strong> de una sociedad anónima a una sociedad de responsabilidad limitada.</p>
+                            <p><strong>SEGUNDO:</strong> Aprobar el nuevo pacto social de LA SOCIEDAD como sociedad de responsabilidad limitada, que incluirá:</p>
+                            <ul>
+                                <li>La denominación social: <strong>${nombreSociedad.replace('S.A.', 'S. de R.L.').toUpperCase()}</strong>.</li>
+                                <li>El capital social: <strong>USD 50,000.00</strong>, dividido en <strong>100</strong> cuotas con un valor de <strong>USD 500.00</strong> cada una.</li>
+                                <li>La administración de LA SOCIEDAD estará a cargo de un Gerente General.</li>
+                            </ul>
+                            <p><strong>TERCERO:</strong> Nombrar a <strong>${presidenteReunion.toUpperCase()}</strong> como Gerente General de LA SOCIEDAD.</p>
+                            <p><strong>CUARTO:</strong> Autorizar al Gerente General para que realice todas las gestiones necesarias para formalizar la transformación ante el Registro Público y demás autoridades competentes.</p>
+                        `;
+                        break;
+                        
+                    default:
+                        tituloActa = tipoActa.toUpperCase();
+                        contenidoResolucion = `
+                            <p><strong>PRIMERO:</strong> [Detalles de la resolución relacionada con ${tipoActa}]</p>
+                            <p><strong>SEGUNDO:</strong> [Detalles adicionales]</p>
+                        `;
+                }
+                
+                // Agregar otras disposiciones si existen
+                if (otrasDisposiciones) {
+                    contenidoResolucion += `
+                        <p><strong>DISPOSICIONES ADICIONALES:</strong> ${otrasDisposiciones}</p>
+                    `;
+                }
+                
+                // Generar lista de socios presentes
+                let sociosPresentes = '';
+                socios.forEach(socio => {
+                    sociosPresentes += `<p><strong>${socio.nombre.toUpperCase()}</strong>, identificado con <strong>${socio.id}</strong>, titular del <strong>${socio.acciones}%</strong> de las acciones.</p>`;
+                });
+                
+                // Generar documento completo
+                const documentoHTML = `
+                    <div class="text-center mb-6">
+                        ${logoToggle.checked && logoPreview.classList.contains('hidden') === false ? 
+                            `<div class="flex justify-start mb-4 logo-container"><img src="${logoImage.src}" alt="Logo de la empresa" class="logo-preview-doc" id="previewDocLogo"></div>` : ''}
+                        <h1 class="text-xl font-bold">ACTA DE ${tituloActa}</h1>
+                        <h2 class="text-lg font-bold">${nombreSociedad.toUpperCase()}</h2>
+                    </div>
+                    
+                    <p>En la ciudad de <strong>${lugarReunion}</strong>, a los <strong>${dia}</strong> días del mes de <strong>${mes}</strong> del año <strong>${anio}</strong>, siendo las <strong>${horaInicio}</strong>, se celebró una reunión de la Junta de Accionistas de la sociedad <strong>${nombreSociedad.toUpperCase()}</strong> en las oficinas de LA SOCIEDAD, ubicadas en <strong>${lugarReunion}</strong>, habiéndose cumplido con los requisitos de convocatoria establecidos en la ley.</p>
+                    
+                    <h3 class="font-bold mt-4">PRESENTES:</h3>
+                    <p>En la reunión estuvieron presentes los tenedores de la totalidad de las acciones emitidas y en circulación de LA SOCIEDAD, habiendo así, el quórum requerido.</p>
+                    ${sociosPresentes}
+                    
+                    <h3 class="font-bold mt-4">PRESIDENTE DE LA REUNIÓN:</h3>
+                    <p>Presidió la reunión el señor <strong>${presidenteReunion.toUpperCase()}</strong>, en su calidad de Presidente de LA SOCIEDAD.</p>
+                    
+                    <h3 class="font-bold mt-4">SECRETARIO DE LA REUNIÓN:</h3>
+                    <p>Actuó como secretario de la reunión el señor <strong>${secretarioReunion.toUpperCase()}</strong>, en su calidad de Secretario de LA SOCIEDAD.</p>
+                    
+                    <h3 class="font-bold mt-4">SE RESOLVIÓ:</h3>
+                    ${contenidoResolucion}
+                    
+                    <h3 class="font-bold mt-4">CIERRE</h3>
+                    <p>No habiendo más asuntos que tratar, la reunión fue clausurada a las <strong>${horaCierre}</strong>.</p>
+                    
+                    <h3 class="font-bold mt-4">FIRMAS:</h3>
+                    <div class="mt-8 grid grid-cols-2 gap-8">
+                        <div class="text-center">
+                            <p>_______________________________</p>
+                            <p><strong>${presidenteReunion.toUpperCase()}</strong></p>
+                            <p>Presidente de la reunión</p>
+                        </div>
+                        <div class="text-center">
+                            <p>_______________________________</p>
+                            <p><strong>${secretarioReunion.toUpperCase()}</strong></p>
+                            <p>Secretario de la reunión</p>
+                        </div>
+                    </div>
+                `;
+                
+                // Mostrar el documento generado
+                previewPlaceholder.classList.add('hidden');
+                documentPreview.classList.remove('hidden');
+                documentPreview.innerHTML = documentoHTML;
+                editorToolbar.classList.remove('hidden');
+                
+                // Hacer el documento editable
+                documentPreview.contentEditable = true;
+                
+                // Desplazarse a la vista previa
+                document.getElementById('previewContainer').scrollIntoView({ behavior: 'smooth' });
+                
+                // Agregar evento para mostrar controles del logo en la vista previa
+                const previewDocLogo = document.getElementById('previewDocLogo');
+                if (previewDocLogo) {
+                    previewDocLogo.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        showLogoControls(this);
+                    });
+                }
+            }
+            
+            // Funcionalidad de la barra de herramientas de edición
+            document.getElementById('boldBtn').addEventListener('click', () => {
+                document.execCommand('bold', false, null);
+            });
+            
+            document.getElementById('italicBtn').addEventListener('click', () => {
+                document.execCommand('italic', false, null);
+            });
+            
+            document.getElementById('underlineBtn').addEventListener('click', () => {
+                document.execCommand('underline', false, null);
+            });
+            
+            document.getElementById('fontSizeSelect').addEventListener('change', (e) => {
+                document.execCommand('fontSize', false, '7');
+                const selection = window.getSelection();
+                if (selection.rangeCount > 0) {
+                    const range = selection.getRangeAt(0);
+                    const span = document.createElement('span');
+                    span.style.fontSize = e.target.value;
+                    range.surroundContents(span);
+                }
+            });
+            
+            document.getElementById('fontFamilySelect').addEventListener('change', (e) => {
+                document.execCommand('fontName', false, e.target.value);
+            });
+            
+            document.getElementById('alignLeftBtn').addEventListener('click', () => {
+                document.execCommand('justifyLeft', false, null);
+            });
+            
+            document.getElementById('alignCenterBtn').addEventListener('click', () => {
+                document.execCommand('justifyCenter', false, null);
+            });
+            
+            document.getElementById('alignRightBtn').addEventListener('click', () => {
+                document.execCommand('justifyRight', false, null);
+            });
+            
+            document.getElementById('alignJustifyBtn').addEventListener('click', () => {
+                document.execCommand('justifyFull', false, null);
+            });
+            
+            // Funcionalidad de los botones de acción
+            const actionButtons = document.querySelectorAll('.action-button');
+            
+            actionButtons.forEach((button, index) => {
+                button.addEventListener('click', function() {
+                    if (documentPreview.classList.contains('hidden')) {
+                        alert(languageToggle.checked ? 'You must generate the document first to use this function.' : 'Primero debe generar el documento para usar esta función.');
+                        return;
+                    }
+                    
+                    switch(index) {
+                        case 0: // PDF
+                            alert(languageToggle.checked ? 'PDF download function activated' : 'Función de descarga de PDF activada');
+                            break;
+                        case 1: // Word
+                            alert(languageToggle.checked ? 'Word download function activated' : 'Función de descarga de Word activada');
+                            break;
+                        case 2: // Google Docs
+                            alert(languageToggle.checked ? 'Open in Google Docs function activated' : 'Función de apertura en Google Docs activada');
+                            break;
+                        case 3: // Imprimir
+                            window.print();
+                            break;
+                        case 4: // Copiar
+                            const range = document.createRange();
+                            range.selectNode(documentPreview);
+                            window.getSelection().removeAllRanges();
+                            window.getSelection().addRange(range);
+                            document.execCommand('copy');
+                            window.getSelection().removeAllRanges();
+                            alert(languageToggle.checked ? 'Content copied to clipboard' : 'Contenido copiado al portapapeles');
+                            break;
+                    }
+                });
+            });
+            
+            // Funcionalidad para ver código HTML
+            const viewCodeBtn = document.getElementById('viewCodeBtn');
+            const codeModal = document.getElementById('codeModal');
+            const closeModal = document.querySelector('.close-modal');
+            const htmlCode = document.getElementById('htmlCode');
+            const copyCodeBtn = document.getElementById('copyCodeBtn');
+            
+            viewCodeBtn.addEventListener('click', function() {
+                // Obtener el código HTML de la página
+                const html = document.documentElement.outerHTML;
+                htmlCode.textContent = html;
+                codeModal.style.display = 'block';
+            });
+            
+            closeModal.addEventListener('click', function() {
+                codeModal.style.display = 'none';
+            });
+            
+            window.addEventListener('click', function(event) {
+                if (event.target === codeModal) {
+                    codeModal.style.display = 'none';
+                }
+            });
+            
+            copyCodeBtn.addEventListener('click', function() {
+                const range = document.createRange();
+                range.selectNode(htmlCode);
+                window.getSelection().removeAllRanges();
+                window.getSelection().addRange(range);
+                document.execCommand('copy');
+                window.getSelection().removeAllRanges();
+                alert(languageToggle.checked ? 'HTML code copied to clipboard' : 'Código HTML copiado al portapapeles');
+            });
+            
+            // Estilizar los toggles
+            document.querySelectorAll('input[type="checkbox"]').forEach(toggle => {
+                toggle.addEventListener('change', function() {
+                    const dot = this.parentElement.querySelector('.dot');
+                    if (dot) {
+                        if (this.checked) {
+                            dot.style.transform = 'translateX(24px)';
+                            this.parentElement.querySelector('.block').classList.remove('bg-gray-300');
+                            this.parentElement.querySelector('.block').classList.add('bg-blue-900');
+                        } else {
+                            dot.style.transform = 'translateX(0)';
+                            this.parentElement.querySelector('.block').classList.add('bg-gray-300');
+                            this.parentElement.querySelector('.block').classList.remove('bg-blue-900');
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'953f2c47a12686d7',t:'MTc1MDYzMTI0Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border: medium; visibility: hidden;"></iframe>
+
+</body></html>
